@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigitalBank | Enhanced Banking System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+--bg-primary: #0a0a14;
+--bg-card: rgba(18, 18, 32, 0.85);
+--neon-blue: #00f0ff;
+--neon-purple: #b967ff;
+--neon-pink: #ff29c9;
+--neon-green: #00ff9d;
+--neon-yellow: #ffcc00;
+--text-primary: #e0e0ff;
+--text-secondary: #a0a0d0;
+--success: #00ff9d;
+--warning: #ffcc00;
+--danger: #ff297a;
+--glass-bg: rgba(255, 255, 255, 0.05);
+--glass-border: rgba(255, 255, 255, 0.1);
+}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Segoe UI', system-ui, sans-serif;
+}
+body {
+background: linear-gradient(135deg, var(--bg-primary), #120a1f);
+color: var(--text-primary);
+min-height: 100vh;
+padding: 20px;
+position: relative;
+overflow-x: hidden;
+}
+/* Cyberpunk grid background */
+body::before {
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background:
+linear-gradient(rgba(18, 18, 32, 0.1) 1px, transparent 1px),
+linear-gradient(90deg, rgba(18, 18, 32, 0.1) 1px, transparent 1px);
+background-size: 30px 30px;
+z-index: -1;
+}
+.container {
+max-width: 1400px;
+margin: 0 auto;
+}
+/* Login Screen */
+.login-container {
+width: 100%;
+max-width: 500px;
+margin: 50px auto;
+}
+.card {
+background: var(--bg-card);
+border-radius: 20px;
+padding: 35px;
+box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+border: 1px solid rgba(185, 103, 255, 0.2);
+backdrop-filter: blur(12px);
+}
+.logo {
+text-align: center;
+margin-bottom: 30px;
+}
+.logo h1 {
+font-size: 32px;
+font-weight: 800;
+background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+color: transparent;
+letter-spacing: -1px;
+margin-bottom: 8px;
+}
+.logo p {
+color: var(--text-secondary);
+font-size: 16px;
+}
+.auth-tabs {
+display: flex;
+margin-bottom: 25px;
+background: rgba(10, 10, 20, 0.5);
+border-radius: 15px;
+overflow: hidden;
+border: 1px solid rgba(185, 103, 255, 0.3);
+}
+.auth-tab {
+flex: 1;
+text-align: center;
+padding: 14px;
+cursor: pointer;
+font-weight: 600;
+transition: all 0.3s ease;
+position: relative;
+}
+.auth-tab:hover {
+background: rgba(185, 103, 255, 0.1);
+}
+.auth-tab.active {
+background: rgba(0, 240, 255, 0.15);
+color: var(--neon-blue);
+box-shadow: inset 0 -3px 0 var(--neon-blue);
+}
+.form-group {
+margin-bottom: 22px;
+}
+.form-label {
+display: block;
+margin-bottom: 10px;
+font-size: 14px;
+color: var(--text-secondary);
+font-weight: 500;
+}
+.form-input, .form-select {
+width: 100%;
+padding: 15px;
+background: rgba(5, 5, 15, 0.7);
+border: 1px solid rgba(185, 103, 255, 0.3);
+border-radius: 12px;
+color: white;
+font-size: 16px;
+transition: all 0.3s ease;
+}
+.form-input:focus, .form-select:focus {
+outline: none;
+border-color: var(--neon-blue);
+box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.3);
+}
+.btn {
+padding: 16px;
+border: none;
+border-radius: 12px;
+font-size: 17px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+.btn-primary {
+background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+color: white;
+box-shadow: 0 5px 15px rgba(185, 103, 255, 0.4);
+}
+.btn-primary:hover {
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(185, 103, 255, 0.6);
+}
+.btn-block {
+width: 100%;
+}
+.error {
+color: var(--danger);
+margin-top: 12px;
+font-size: 14px;
+min-height: 20px;
+text-align: center;
+}
+.success {
+color: var(--success);
+margin-top: 12px;
+font-size: 14px;
+min-height: 20px;
+text-align: center;
+}
+/* User App Layout */
+.app-layout {
+display: grid;
+grid-template-columns: 280px 1fr;
+gap: 25px;
+margin-top: 20px;
+}
+/* Sidebar */
+.sidebar {
+background: var(--bg-card);
+border-radius: 20px;
+padding: 25px 20px;
+box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+border: 1px solid rgba(185, 103, 255, 0.2);
+backdrop-filter: blur(12px);
+height: fit-content;
+position: sticky;
+top: 20px;
+}
+.nav-item {
+display: flex;
+align-items: center;
+gap: 15px;
+padding: 16px;
+margin: 8px 0;
+border-radius: 14px;
+cursor: pointer;
+transition: all 0.3s ease;
+font-weight: 600;
+font-size: 15px;
+}
+.nav-item:hover {
+background: rgba(185, 103, 255, 0.15);
+box-shadow: 0 0 15px rgba(185, 103, 255, 0.3);
+}
+.nav-item.active {
+background: rgba(0, 240, 255, 0.15);
+box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+border-right: 3px solid var(--neon-blue);
+}
+.nav-item i {
+font-size: 22px;
+width: 26px;
+text-align: center;
+}
+.nav-item.active i {
+color: var(--neon-blue);
+text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+}
+.user-info {
+text-align: center;
+margin: 25px 0;
+padding: 20px;
+background: rgba(0, 240, 255, 0.1);
+border-radius: 18px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+}
+.logout-btn {
+background: rgba(255, 41, 122, 0.15);
+color: var(--danger);
+border: 1px solid rgba(255, 41, 122, 0.3);
+padding: 14px;
+border-radius: 14px;
+cursor: pointer;
+font-weight: 600;
+transition: all 0.3s ease;
+width: 100%;
+margin-top: 20px;
+font-size: 15px;
+}
+.logout-btn:hover {
+background: rgba(255, 41, 122, 0.25);
+box-shadow: 0 0 15px rgba(255, 41, 122, 0.4);
+}
+/* Main Content */
+.main-content {
+display: flex;
+flex-direction: column;
+gap: 25px;
+}
+.header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 0 15px;
+}
+.page-title {
+font-size: 32px;
+font-weight: 800;
+background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+color: transparent;
+}
+.status-indicator {
+display: flex;
+align-items: center;
+gap: 10px;
+background: rgba(0, 255, 157, 0.15);
+padding: 8px 20px;
+border-radius: 30px;
+border: 1px solid rgba(0, 255, 157, 0.3);
+font-weight: 600;
+}
+.status-dot {
+width: 12px;
+height: 12px;
+background: var(--success);
+border-radius: 50%;
+box-shadow: 0 0 12px var(--success);
+}
+/* Sections */
+.section {
+display: none;
+opacity: 0;
+transform: translateX(20px);
+animation: fadeIn 0.5s forwards;
+padding: 30px;
+background: var(--bg-card);
+border-radius: 22px;
+box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+border: 1px solid rgba(185, 103, 255, 0.2);
+backdrop-filter: blur(12px);
+}
+.section.active {
+display: block;
+opacity: 1;
+transform: translateX(0);
+}
+@keyframes fadeIn {
+to { opacity: 1; transform: translateX(0); }
+}
+/* Dashboard Styles */
+.dashboard-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+gap: 25px;
+margin: 30px 0;
+}
+.metric-card {
+background: rgba(5, 5, 15, 0.6);
+border: 1px solid rgba(0, 240, 255, 0.2);
+border-radius: 18px;
+padding: 25px;
+text-align: center;
+transition: transform 0.3s ease;
+position: relative;
+overflow: hidden;
+}
+.metric-card::before {
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 3px;
+background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+}
+.metric-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 10px 25px rgba(0, 240, 255, 0.2);
+}
+.metric-icon {
+font-size: 36px;
+margin-bottom: 15px;
+color: var(--neon-blue);
+text-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+}
+.metric-label {
+font-size: 16px;
+color: var(--text-secondary);
+margin-bottom: 10px;
+}
+.metric-value {
+font-size: 32px;
+font-weight: 800;
+background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+color: transparent;
+}
+.metric-subtext {
+font-size: 14px;
+color: var(--text-secondary);
+margin-top: 8px;
+}
+/* Account Card */
+.account-card {
+background: linear-gradient(135deg, #1a1a2e, #16213e);
+border-radius: 22px;
+padding: 30px;
+position: relative;
+box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+border: 1px solid rgba(0, 240, 255, 0.2);
+overflow: hidden;
+margin: 30px 0;
+}
+.account-card::before {
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background:
+linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1), transparent),
+linear-gradient(0deg, transparent, rgba(185, 103, 255, 0.1), transparent);
+z-index: 1;
+}
+.card-header {
+display: flex;
+justify-content: space-between;
+margin-bottom: 25px;
+position: relative;
+z-index: 2;
+}
+.card-chip {
+width: 55px;
+height: 45px;
+background: radial-gradient(circle, #c4c4c4, #9e9e9e);
+border-radius: 10px;
+box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+.card-network {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.card-number {
+font-size: 24px;
+letter-spacing: 3px;
+margin: 12px 0;
+font-family: monospace;
+position: relative;
+z-index: 2;
+color: white;
+}
+.card-footer {
+display: flex;
+justify-content: space-between;
+margin-top: 30px;
+position: relative;
+z-index: 2;
+}
+.card-label {
+font-size: 12px;
+color: rgba(255, 255, 255, 0.7);
+margin-bottom: 5px;
+}
+.card-value {
+font-weight: 700;
+color: white;
+}
+.card-badge {
+background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+color: white;
+padding: 5px 15px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 600;
+}
+/* Transactions */
+.section-title {
+font-size: 24px;
+margin: 25px 0 20px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.section-title i {
+color: var(--neon-blue);
+}
+.transaction-list {
+display: flex;
+flex-direction: column;
+gap: 18px;
+}
+.transaction-item {
+display: flex;
+justify-content: space-between;
+padding: 20px;
+background: rgba(5, 5, 15, 0.6);
+border-radius: 16px;
+border: 1px solid rgba(185, 103, 255, 0.1);
+transition: transform 0.3s ease;
+position: relative;
+}
+.transaction-item:hover {
+transform: translateY(-4px);
+box-shadow: 0 8px 20px rgba(0, 240, 255, 0.2);
+}
+.transaction-info {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.transaction-type {
+font-weight: 600;
+font-size: 16px;
+}
+.transaction-desc {
+color: var(--text-secondary);
+font-size: 14px;
+max-width: 300px;
+}
+.transaction-date {
+color: var(--text-secondary);
+font-size: 12px;
+}
+.transaction-amount.positive {
+color: var(--success);
+font-weight: 700;
+font-size: 18px;
+}
+.transaction-amount.negative {
+color: var(--danger);
+font-weight: 700;
+font-size: 18px;
+}
+/* Forms */
+.form-control {
+margin-bottom: 25px;
+}
+.form-label {
+display: block;
+margin-bottom: 10px;
+font-size: 15px;
+font-weight: 500;
+}
+.submit-btn {
+background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+color: white;
+padding: 16px;
+border: none;
+border-radius: 12px;
+font-size: 17px;
+font-weight: 600;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 1px;
+width: 100%;
+margin-top: 10px;
+box-shadow: 0 5px 15px rgba(0, 240, 255, 0.4);
+}
+.submit-btn:hover {
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(0, 240, 255, 0.6);
+}
+/* Limits Display */
+.limits-display {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin: 25px 0;
+}
+.limit-card {
+background: rgba(255, 255, 255, 0.05);
+border-radius: 15px;
+padding: 20px;
+border: 1px solid rgba(185, 103, 255, 0.2);
+}
+.limit-label {
+color: var(--text-secondary);
+font-size: 14px;
+margin-bottom: 10px;
+}
+.limit-value {
+font-size: 20px;
+font-weight: 700;
+color: var(--neon-blue);
+}
+.limit-progress {
+height: 6px;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 3px;
+margin-top: 10px;
+overflow: hidden;
+}
+.limit-progress-bar {
+height: 100%;
+background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+border-radius: 3px;
+transition: width 0.5s ease;
+}
+/* Analytics Styles */
+.analytics-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 25px;
+margin: 25px 0;
+}
+.chart-container {
+background: rgba(5, 5, 15, 0.6);
+border-radius: 18px;
+padding: 25px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+min-height: 300px;
+}
+.chart-title {
+font-size: 18px;
+font-weight: 600;
+margin-bottom: 20px;
+color: var(--neon-blue);
+text-align: center;
+}
+/* Loan Calculator Styles */
+.calculator-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 25px;
+margin: 25px 0;
+}
+.calculator-inputs {
+background: rgba(5, 5, 15, 0.6);
+border-radius: 18px;
+padding: 25px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+}
+.calculator-results {
+background: rgba(5, 5, 15, 0.6);
+border-radius: 18px;
+padding: 25px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+}
+.result-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 15px 0;
+border-bottom: 1px solid rgba(185, 103, 255, 0.1);
+}
+.result-item:last-child {
+border-bottom: none;
+}
+.result-label {
+color: var(--text-secondary);
+font-size: 14px;
+}
+.result-value {
+font-size: 18px;
+font-weight: 700;
+color: var(--neon-green);
+}
+/* QR Code Styles */
+.qr-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 25px;
+background: rgba(5, 5, 15, 0.6);
+border-radius: 18px;
+padding: 30px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+}
+.qr-display {
+width: 200px;
+height: 200px;
+background: white;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+color: black;
+font-size: 14px;
+border: 3px solid var(--neon-blue);
+}
+.qr-data {
+font-family: monospace;
+font-size: 12px;
+background: black;
+color: var(--neon-green);
+padding: 15px;
+border-radius: 8px;
+word-break: break-all;
+max-width: 100%;
+}
+/* Virtual Card Styles */
+.virtual-card {
+background: linear-gradient(135deg, #16213e, #0f3460);
+border-radius: 22px;
+padding: 30px;
+position: relative;
+overflow: hidden;
+border: 1px solid rgba(0, 240, 255, 0.3);
+margin: 25px 0;
+}
+.virtual-card::before {
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: linear-gradient(45deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+transform: translateX(-100%);
+animation: shimmer 2s infinite;
+}
+@keyframes shimmer {
+100% { transform: translateX(100%); }
+}
+.card-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20px;
+}
+.card-secret {
+background: rgba(0, 0, 0, 0.3);
+padding: 15px;
+border-radius: 12px;
+border: 1px solid rgba(0, 240, 255, 0.2);
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.card-secret-label {
+color: var(--text-secondary);
+font-size: 14px;
+}
+.card-secret-value {
+font-family: monospace;
+font-size: 18px;
+font-weight: 600;
+color: var(--neon-blue);
+letter-spacing: 2px;
+}
+.reveal-btn {
+background: rgba(0, 240, 255, 0.15);
+color: var(--neon-blue);
+border: 1px solid var(--neon-blue);
+padding: 8px 15px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+font-size: 12px;
+transition: all 0.3s ease;
+}
+.reveal-btn:hover {
+background: rgba(0, 240, 255, 0.25);
+box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+/* Notification */
+.notification {
+position: fixed;
+top: 20px;
+right: 20px;
+padding: 15px 25px;
+border-radius: 12px;
+background: var(--bg-card);
+border: 1px solid;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+z-index: 1000;
+display: none;
+align-items: center;
+gap: 15px;
+animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+from { transform: translateX(100%); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+.notification.success {
+border-color: var(--success);
+background: rgba(0, 255, 157, 0.1);
+}
+.notification.error {
+border-color: var(--danger);
+background: rgba(255, 41, 122, 0.1);
+}
+.notification.warning {
+border-color: var(--warning);
+background: rgba(255, 204, 0, 0.1);
+}
+/* Loading Spinner */
+.spinner {
+border: 3px solid rgba(255, 255, 255, 0.1);
+border-top: 3px solid var(--neon-blue);
+border-radius: 50%;
+width: 40px;
+height: 40px;
+animation: spin 1s linear infinite;
+margin: 20px auto;
+}
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+/* Responsive */
+@media (max-width: 1200px) {
+.analytics-grid, .calculator-grid {
+grid-template-columns: 1fr;
+}
+}
+@media (max-width: 992px) {
+.app-layout {
+grid-template-columns: 1fr;
+}
+.sidebar {
+position: relative;
+top: 0;
+margin-bottom: 20px;
+}
+}
+@media (max-width: 576px) {
+.dashboard-grid {
+grid-template-columns: 1fr;
+}
+.card {
+padding: 20px;
+}
+.section {
+padding: 20px;
+}
+}
+</style>
+</head>
+<body>
+<!-- Notification System -->
+<div id="notification" class="notification">
+<i id="notification-icon" class="fas fa-check-circle"></i>
+<span id="notification-message">Operation successful!</span>
+</div>
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="container">
+<div class="login-container">
+<div class="card">
+<div class="logo">
+<h1>DIGITALBANK</h1>
+<p>Enhanced Banking System</p>
+</div>
+<div class="auth-tabs">
+<div class="auth-tab active" data-type="user">CUSTOMER LOGIN</div>
+<div class="auth-tab" data-type="create">CREATE ACCOUNT</div>
+<div class="auth-tab" data-type="admin">ADMIN ACCESS</div>
+</div>
+<!-- USER LOGIN FORM -->
+<div id="userLoginForm">
+<div class="form-group">
+<label class="form-label">ACCOUNT NUMBER</label>
+<input type="text" class="form-input" id="accNumber" placeholder="1001 to 1025" required>
+</div>
+<div class="form-group">
+<label class="form-label">4-DIGIT PIN</label>
+<input type="password" class="form-input" id="pin" placeholder="1234" maxlength="4" required>
+</div>
+<button class="btn btn-primary btn-block" id="userLoginBtn">ACCESS ACCOUNT</button>
+<div class="error" id="loginError"></div>
+</div>
+<!-- CREATE ACCOUNT FORM -->
+<div id="createAccountForm" style="display:none;">
+<div class="form-group">
+<label class="form-label">FULL NAME</label>
+<input type="text" class="form-input" id="newName" placeholder="Enter full name" required>
+</div>
+<div class="form-group">
+<label class="form-label">PHONE NUMBER</label>
+<input type="text" class="form-input" id="newPhone" placeholder="0300-1234567" required>
+</div>
+<div class="form-group">
+<label class="form-label">ADDRESS</label>
+<input type="text" class="form-input" id="newAddress" placeholder="Clifton, Karachi" required>
+</div>
+<div class="form-group">
+<label class="form-label">ACCOUNT TYPE</label>
+<select class="form-select" id="newAccountType">
+<option value="Savings">Savings Account</option>
+<option value="Current">Current Account</option>
+<option value="Premium">Premium Account</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">4-DIGIT PIN</label>
+<input type="password" class="form-input" id="newPin" placeholder="••••" maxlength="4" required>
+</div>
+<div class="form-group">
+<label class="form-label">INITIAL BALANCE (Minimum: $1000)</label>
+<input type="number" class="form-input" id="newBalance" placeholder="1000.00" step="0.01" min="1000" required>
+</div>
+<button class="btn btn-primary btn-block" id="createAccountBtn">CREATE ACCOUNT</button>
+<div class="error" id="createAccountError"></div>
+</div>
+<!-- ADMIN LOGIN FORM -->
+<div id="adminLoginForm" style="display:none;">
+<div class="form-group">
+<label class="form-label">ADMIN PASSWORD</label>
+<input type="password" class="form-input" id="adminPass" placeholder="admin123" required>
+</div>
+<button class="btn btn-primary btn-block" id="adminLoginBtn">ACCESS ADMIN PANEL</button>
+</div>
+</div>
+</div>
+</div>
+<!-- USER APP -->
+<div id="userApp" class="container" style="display:none;">
+<div class="app-layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+<div class="logo">
+<h1>DIGITALBANK</h1>
+<p>CUSTOMER DASHBOARD</p>
+</div>
+<div class="nav-item active" data-section="dashboard">
+<i class="fas fa-home"></i>
+<span>DASHBOARD</span>
+</div>
+<div class="nav-item" data-section="deposit">
+<i class="fas fa-arrow-down"></i>
+<span>DEPOSIT FUNDS</span>
+</div>
+<div class="nav-item" data-section="withdraw">
+<i class="fas fa-arrow-up"></i>
+<span>WITHDRAW FUNDS</span>
+</div>
+<div class="nav-item" data-section="transfer">
+<i class="fas fa-exchange-alt"></i>
+<span>TRANSFER MONEY</span>
+</div>
+<div class="nav-item" data-section="analytics">
+<i class="fas fa-chart-pie"></i>
+<span>SPENDING ANALYTICS</span>
+</div>
+<div class="nav-item" data-section="loan">
+<i class="fas fa-calculator"></i>
+<span>LOAN CALCULATOR</span>
+</div>
+<div class="nav-item" data-section="qr">
+<i class="fas fa-qrcode"></i>
+<span>QR PAYMENTS</span>
+</div>
+<div class="nav-item" data-section="virtualCard">
+<i class="fas fa-credit-card"></i>
+<span>VIRTUAL CARD</span>
+</div>
+<div class="nav-item" data-section="history">
+<i class="fas fa-history"></i>
+<span>TRANSACTION HISTORY</span>
+</div>
+<div class="nav-item" data-section="update">
+<i class="fas fa-user-edit"></i>
+<span>UPDATE INFO</span>
+</div>
+<div class="nav-item" data-section="security">
+<i class="fas fa-shield-alt"></i>
+<span>SECURITY</span>
+</div>
+<div class="nav-item" data-section="delete">
+<i class="fas fa-trash-alt"></i>
+<span>DELETE ACCOUNT</span>
+</div>
+<div class="user-info" id="userInfo">
+<!-- Filled dynamically -->
+</div>
+<button class="logout-btn" id="userLogoutBtn">LOGOUT</button>
+</div>
+<!-- MAIN CONTENT -->
+<div class="main-content">
+<div class="header">
+<h1 class="page-title" id="userPageTitle">DASHBOARD</h1>
+<div class="status-indicator">
+<div class="status-dot"></div>
+<span>SECURE CONNECTION</span>
+</div>
+</div>
+<!-- DASHBOARD SECTION -->
+<div class="section active" id="dashboard">
+<!-- Account Limits Display -->
+<div class="limits-display" id="accountLimits">
+<!-- Filled dynamically -->
+</div>
+<!-- Account Card -->
+<div class="account-card">
+<div class="card-header">
+<div class="card-chip"></div>
+<div class="card-network">
+<div class="card-badge" id="accountTypeBadge">PREMIUM</div>
+<i class="fab fa-cc-mastercard" style="color: var(--neon-blue); font-size: 32px;"></i>
+</div>
+</div>
+<div class="card-number" id="cardNumber">**** **** **** ****</div>
+<div class="card-footer">
+<div>
+<div class="card-label">CARDHOLDER</div>
+<div class="card-value" id="cardName">USER NAME</div>
+</div>
+<div>
+<div class="card-label">ACCOUNT SINCE</div>
+<div class="card-value" id="accountSince">2024-01-01</div>
+</div>
+</div>
+</div>
+<!-- Metrics -->
+<div class="dashboard-grid">
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-wallet"></i>
+</div>
+<div class="metric-label">CURRENT BALANCE</div>
+<div class="metric-value" id="totalBalance">$0.00</div>
+<div class="metric-subtext">Available: <span id="availableBalance">$0.00</span></div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-chart-line"></i>
+</div>
+<div class="metric-label">DAILY WITHDRAWN</div>
+<div class="metric-value" id="dailyWithdrawn">$0.00</div>
+<div class="metric-subtext">Limit: $50,000</div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-exchange-alt"></i>
+</div>
+<div class="metric-label">TOTAL TRANSACTIONS</div>
+<div class="metric-value" id="totalTransactions">0</div>
+<div class="metric-subtext">This month</div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-credit-card"></i>
+</div>
+<div class="metric-label">VIRTUAL CARD</div>
+<div class="metric-value" id="virtualCardStatus">ACTIVE</div>
+<div class="metric-subtext">Secure & Protected</div>
+</div>
+</div>
+<!-- Recent Transactions -->
+<div class="section-title">
+<i class="fas fa-exchange-alt"></i>
+<span>RECENT TRANSACTIONS</span>
+</div>
+<div class="transaction-list" id="recentTransactions">
+<!-- Filled dynamically -->
+</div>
+</div>
+<!-- DEPOSIT SECTION -->
+<div class="section" id="deposit">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">DEPOSIT FUNDS</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Securely add funds to your account (Max: $25,000 per transaction)</p>
+<div class="form-control">
+<label class="form-label">DEPOSIT AMOUNT</label>
+<input type="number" class="form-input" id="depositAmount" placeholder="0.00" step="0.01" min="1" max="25000" required>
+<small style="color: var(--text-secondary); display: block; margin-top: 5px;">Single transaction limit: $25,000</small>
+</div>
+<button class="submit-btn" id="depositSubmit">CONFIRM DEPOSIT</button>
+<div class="error" id="depositError"></div>
+</div>
+<!-- WITHDRAW SECTION -->
+<div class="section" id="withdraw">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">WITHDRAW FUNDS</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Securely withdraw funds from your account</p>
+<div class="form-control">
+<label class="form-label">WITHDRAWAL AMOUNT</label>
+<input type="number" class="form-input" id="withdrawAmount" placeholder="0.00" step="0.01" min="1" required>
+<small style="color: var(--text-secondary); display: block; margin-top: 5px;">Available: <span id="withdrawAvailable">$0.00</span> (Must maintain minimum $1,000)</small>
+</div>
+<div class="form-control">
+<label class="form-label">4-DIGIT PIN</label>
+<input type="password" class="form-input" id="withdrawPin" placeholder="••••" maxlength="4" required>
+</div>
+<button class="submit-btn" id="withdrawSubmit">CONFIRM WITHDRAWAL</button>
+<div class="error" id="withdrawError"></div>
+</div>
+<!-- TRANSFER SECTION -->
+<div class="section" id="transfer">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">TRANSFER MONEY</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Send funds to another account securely</p>
+<div class="form-control">
+<label class="form-label">RECIPIENT ACCOUNT NUMBER</label>
+<input type="text" class="form-input" id="transferTo" placeholder="Enter account number" required>
+<div id="recipientInfo" style="margin-top: 10px; padding: 10px; background: rgba(0, 240, 255, 0.1); border-radius: 8px; display: none;">
+<small style="color: var(--neon-blue);">Recipient: <span id="recipientName">-</span></small>
+</div>
+</div>
+<div class="form-control">
+<label class="form-label">TRANSFER AMOUNT</label>
+<input type="number" class="form-input" id="transferAmount" placeholder="0.00" step="0.01" min="1" max="25000" required>
+</div>
+<div class="form-control">
+<label class="form-label">YOUR 4-DIGIT PIN</label>
+<input type="password" class="form-input" id="transferPin" placeholder="••••" maxlength="4" required>
+</div>
+<button class="submit-btn" id="transferSubmit">CONFIRM TRANSFER</button>
+<div class="error" id="transferError"></div>
+</div>
+<!-- ANALYTICS SECTION -->
+<div class="section" id="analytics">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">SPENDING ANALYTICS</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Analyze your spending patterns and financial habits</p>
+<div class="analytics-grid">
+<div class="chart-container">
+<canvas id="spendingChart"></canvas>
+</div>
+<div class="chart-container">
+<canvas id="categoryChart"></canvas>
+</div>
+</div>
+<div class="dashboard-grid" id="analyticsStats">
+<!-- Analytics stats will be loaded here -->
+</div>
+</div>
+<!-- LOAN CALCULATOR SECTION -->
+<div class="section" id="loan">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">LOAN EMI CALCULATOR</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Calculate your loan EMIs with detailed amortization schedule</p>
+<div class="calculator-grid">
+<div class="calculator-inputs">
+<div class="form-control">
+<label class="form-label">LOAN AMOUNT ($)</label>
+<input type="number" class="form-input" id="loanAmount" placeholder="10000" min="1000" step="1000" value="10000">
+</div>
+<div class="form-control">
+<label class="form-label">INTEREST RATE (% p.a.)</label>
+<input type="number" class="form-input" id="interestRate" placeholder="12" min="1" max="30" step="0.1" value="12">
+</div>
+<div class="form-control">
+<label class="form-label">LOAN TENURE (Months)</label>
+<input type="number" class="form-input" id="loanTenure" placeholder="24" min="1" max="360" step="1" value="24">
+</div>
+<button class="submit-btn" id="calculateEMIBtn">CALCULATE EMI</button>
+</div>
+<div class="calculator-results">
+<h3 style="color: var(--neon-blue); margin-bottom: 20px;">LOAN SUMMARY</h3>
+<div class="result-item">
+<span class="result-label">Monthly EMI</span>
+<span class="result-value" id="emiAmount">$0.00</span>
+</div>
+<div class="result-item">
+<span class="result-label">Total Interest</span>
+<span class="result-value" id="totalInterest">$0.00</span>
+</div>
+<div class="result-item">
+<span class="result-label">Total Payment</span>
+<span class="result-value" id="totalPayment">$0.00</span>
+</div>
+<div class="result-item">
+<span class="result-label">Interest %</span>
+<span class="result-value" id="interestPercentage">0%</span>
+</div>
+</div>
+</div>
+<div id="amortizationSchedule" style="margin-top: 30px; display: none;">
+<h3 style="color: var(--neon-blue); margin-bottom: 20px;">AMORTIZATION SCHEDULE</h3>
+<pre id="scheduleOutput" style="background: rgba(5, 5, 15, 0.6); padding: 20px; border-radius: 12px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; color: var(--neon-green);"></pre>
+</div>
+</div>
+<!-- QR PAYMENTS SECTION -->
+<div class="section" id="qr">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">QR CODE PAYMENTS</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Generate and scan QR codes for instant payments</p>
+<div class="qr-container">
+<div class="qr-display" id="qrCodeDisplay">
+<span style="color: black;">QR Code will appear here</span>
+</div>
+<div style="width: 100%;">
+<div class="form-control">
+<label class="form-label">RECIPIENT ACCOUNT</label>
+<input type="text" class="form-input" id="qrRecipient" placeholder="Enter account number">
+</div>
+<div class="form-control">
+<label class="form-label">AMOUNT</label>
+<input type="number" class="form-input" id="qrAmount" placeholder="0.00" min="1" step="0.01">
+</div>
+<div class="form-control">
+<label class="form-label">DESCRIPTION</label>
+<input type="text" class="form-input" id="qrDescription" placeholder="Payment description">
+</div>
+<button class="submit-btn" id="generateQRBtn">GENERATE QR CODE</button>
+</div>
+</div>
+<div style="margin-top: 30px;">
+<h3 style="color: var(--neon-blue); margin-bottom: 20px;">SCAN QR CODE</h3>
+<div class="form-control">
+<label class="form-label">QR CODE DATA</label>
+<input type="text" class="form-input" id="qrInput" placeholder="Paste QR code data here">
+</div>
+<div class="form-control">
+<label class="form-label">YOUR PIN</label>
+<input type="password" class="form-input" id="qrPin" placeholder="••••" maxlength="4">
+</div>
+<button class="submit-btn" id="scanQRBtn" style="background: linear-gradient(90deg, var(--neon-green), #00cc88);">SCAN & PAY</button>
+</div>
+</div>
+<!-- VIRTUAL CARD SECTION -->
+<div class="section" id="virtualCard">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">VIRTUAL CARD</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Manage your secure virtual card for online payments</p>
+<div class="virtual-card">
+<div class="card-row">
+<div>
+<div class="card-secret-label">CARDHOLDER</div>
+<div class="card-secret-value" id="virtualCardName">USER NAME</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px;">
+<i class="fab fa-cc-mastercard" style="font-size: 36px; color: var(--neon-blue);"></i>
+<div class="card-badge" id="virtualCardType">VIRTUAL</div>
+</div>
+</div>
+<div class="card-number" style="font-size: 28px; text-align: center; letter-spacing: 4px; margin: 20px 0;" id="virtualCardNumber">
+**** **** **** ****
+</div>
+<div class="card-secret">
+<div>
+<div class="card-secret-label">EXPIRY DATE</div>
+<div class="card-secret-value" id="virtualCardExpiry">12/28</div>
+</div>
+<div>
+<div class="card-secret-label">CVV</div>
+<div class="card-secret-value" id="virtualCardCVV">•••</div>
+</div>
+<button class="reveal-btn" id="revealCardBtn">REVEAL</button>
+</div>
+</div>
+<div style="margin-top: 25px;">
+<div class="form-control">
+<label class="form-label">PIN VERIFICATION</label>
+<input type="password" class="form-input" id="cardPin" placeholder="••••" maxlength="4">
+</div>
+<button class="submit-btn" id="getCardBtn" style="margin-bottom: 10px;">VIEW CARD DETAILS</button>
+<button class="submit-btn" id="generateCardBtn" style="background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));">GENERATE NEW CARD</button>
+</div>
+</div>
+<!-- HISTORY SECTION -->
+<div class="section" id="history">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">TRANSACTION HISTORY</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 25px; font-size: 16px;">Complete history of all your transactions with details</p>
+<div class="transaction-list" id="fullHistory">
+<!-- Filled dynamically -->
+</div>
+</div>
+<!-- UPDATE SECTION -->
+<div class="section" id="update">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">UPDATE ACCOUNT INFORMATION</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Update your personal details securely</p>
+<div class="form-control">
+<label class="form-label">PHONE NUMBER</label>
+<input type="text" class="form-input" id="updatePhone" placeholder="Enter new phone number" required>
+</div>
+<div class="form-control">
+<label class="form-label">ADDRESS</label>
+<input type="text" class="form-input" id="updateAddress" placeholder="Enter new address" required>
+</div>
+<div class="form-control">
+<label class="form-label">CURRENT 4-DIGIT PIN (for verification)</label>
+<input type="password" class="form-input" id="updatePin" placeholder="••••" maxlength="4" required>
+</div>
+<button class="submit-btn" id="updateSubmit">UPDATE INFORMATION</button>
+<div class="error" id="updateError"></div>
+</div>
+<!-- SECURITY SECTION -->
+<div class="section" id="security">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">SECURITY SETTINGS</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Change your PIN for enhanced security</p>
+<div class="form-control">
+<label class="form-label">NEW 4-DIGIT PIN</label>
+<input type="password" class="form-input" id="newSecurityPin" placeholder="New PIN" maxlength="4" required>
+</div>
+<div class="form-control">
+<label class="form-label">CONFIRM NEW PIN</label>
+<input type="password" class="form-input" id="confirmSecurityPin" placeholder="Confirm new PIN" maxlength="4" required>
+</div>
+<div class="form-control">
+<label class="form-label">CURRENT PIN</label>
+<input type="password" class="form-input" id="currentSecurityPin" placeholder="Current PIN" maxlength="4" required>
+</div>
+<button class="submit-btn" id="securitySubmit">UPDATE PIN</button>
+<div class="error" id="securityError"></div>
+<div class="success" id="securitySuccess"></div>
+</div>
+<!-- DELETE ACCOUNT SECTION -->
+<div class="section" id="delete">
+<h2 style="font-size: 30px; margin-bottom: 20px; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">DELETE ACCOUNT</h2>
+<p style="color: var(--text-secondary); margin: 15px 0 30px; font-size: 16px;">Permanently delete your account. All funds must be withdrawn first.</p>
+<div class="warning" style="background: rgba(255, 204, 0, 0.1); border: 1px solid rgba(255, 204, 0, 0.3); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+<i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i>
+<span>Warning: This action is irreversible. You must have zero balance to delete your account.</span>
+</div>
+<div class="form-control">
+<label class="form-label">CONFIRM BY ENTERING YOUR 4-DIGIT PIN</label>
+<input type="password" class="form-input" id="deletePin" placeholder="••••" maxlength="4" required>
+</div>
+<button class="submit-btn" id="deleteSubmit" style="background: linear-gradient(90deg, var(--danger), #ff6347);">DELETE ACCOUNT PERMANENTLY</button>
+<div class="error" id="deleteError"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- ADMIN APP -->
+<div id="adminApp" class="container" style="display:none;">
+<div class="card" style="width: 100%;">
+<div class="logo">
+<h1>DIGITALBANK ADMIN</h1>
+<p>SYSTEM MANAGEMENT PANEL</p>
+</div>
+<!-- Admin Stats -->
+<div class="dashboard-grid" style="margin: 30px 0;">
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-users"></i>
+</div>
+<div class="metric-label">TOTAL ACCOUNTS</div>
+<div class="metric-value" id="adminTotalAccounts">0</div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-money-bill-wave"></i>
+</div>
+<div class="metric-label">TOTAL BALANCE</div>
+<div class="metric-value" id="adminTotalBalance">$0</div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-crown"></i>
+</div>
+<div class="metric-label">PREMIUM ACCOUNTS</div>
+<div class="metric-value" id="adminPremiumAccounts">0</div>
+</div>
+<div class="metric-card">
+<div class="metric-icon">
+<i class="fas fa-sync-alt"></i>
+</div>
+<div class="metric-label">ACTIONS</div>
+<button class="btn btn-primary" id="resetDemoBtn" style="margin-top: 10px; padding: 10px; background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink)); border: none; color: white; border-radius: 10px; cursor: pointer; font-weight: 600;">RESET DEMO ACCOUNTS</button>
+</div>
+</div>
+<h2 style="font-size: 30px; margin: 25px 0; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">ALL CUSTOMER ACCOUNTS</h2>
+<p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 16px;">Complete overview of all banking customers</p>
+<div class="account-list" id="adminAccountList" style="max-height: 500px; overflow-y: auto;">
+<!-- Filled dynamically -->
+</div>
+<button class="logout-btn" id="adminLogoutBtn" style="margin-top: 30px;">LOGOUT ADMIN</button>
+</div>
+</div>
+<!-- JavaScript Section -->
+<script>
+const API_BASE = 'http://localhost:8080';
+let currentSession = null;
+let currentUser = null;
+let spendingChart = null;
+let categoryChart = null;
+
+// DOM Elements
+const loginScreen = document.getElementById('loginScreen');
+const userApp = document.getElementById('userApp');
+const adminApp = document.getElementById('adminApp');
+
+// Notification system
+const notification = document.getElementById('notification');
+const notificationIcon = document.getElementById('notification-icon');
+const notificationMessage = document.getElementById('notification-message');
+
+function showNotification(message, type = 'success') {
+    notification.className = 'notification ' + type;
+    notificationMessage.textContent = message;
+    notificationIcon.className = type === 'success' ? 'fas fa-check-circle' :
+        type === 'error' ? 'fas fa-exclamation-circle' :
+        'fas fa-exclamation-triangle';
+    notification.style.display = 'flex';
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 5000);
+}
+
+// Tab switching
+document.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('userLoginForm').style.display = 'none';
+        document.getElementById('createAccountForm').style.display = 'none';
+        document.getElementById('adminLoginForm').style.display = 'none';
+        document.getElementById('loginError').textContent = '';
+        document.getElementById('createAccountError').textContent = '';
+        if (tab.dataset.type === 'user') {
+            document.getElementById('userLoginForm').style.display = 'block';
+        } else if (tab.dataset.type === 'create') {
+            document.getElementById('createAccountForm').style.display = 'block';
+        } else {
+            document.getElementById('adminLoginForm').style.display = 'block';
+        }
+    });
+});
+
+// ==================== USER LOGIN - FIXED ====================
+document.getElementById('userLoginBtn').addEventListener('click', async () => {
+    const account = document.getElementById('accNumber').value.trim();
+    const userPin = document.getElementById('pin').value.trim();
+    const errorEl = document.getElementById('loginError');
+    
+    if (!account || !userPin) {
+        errorEl.textContent = 'Please enter account number and PIN';
+        return;
+    }
+    
+    if (!/^\d{4}$/.test(userPin)) {
+        errorEl.textContent = 'PIN must be 4 digits';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', account);
+        formData.append('pin', userPin);
+        
+        console.log('Attempting login for account:', account);
+        const response = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        console.log('Login response:', data);
+        
+        if (data.status === 'success') {
+            // Get full account details using corrected endpoint
+            const accRes = await fetch(`${API_BASE}/api/balance?accNumber=${account}`);
+            const accData = await accRes.json();
+            console.log('Account data:', accData);
+            
+            if (accData.status === 'success') {
+                currentUser = {
+                    accNumber: parseInt(account),
+                    name: accData.name || data.name,
+                    balance: parseFloat(accData.balance || data.balance),
+                    phone: accData.phone,
+                    address: accData.address,
+                    accountType: accData.accountType || data.accountType,
+                    createdDate: accData.createdDate,
+                    dailyWithdrawn: parseFloat(accData.todayWithdrawn || 0),
+                    dailyLimitRemaining: parseFloat(accData.dailyLimitRemaining || 50000),
+                    virtualCard: accData.virtualCard || data.virtualCard,
+                    totalTransactions: accData.totalTransactions || 0
+                };
+                
+                currentSession = 'user';
+                showUserApp();
+                showNotification(`Welcome back, ${currentUser.name}!`, 'success');
+                errorEl.textContent = '';
+            } else {
+                errorEl.textContent = 'Account found but failed to load details';
+            }
+        } else {
+            errorEl.textContent = data.message || 'Login failed. Try account 1001-1025 with PIN 1234';
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        errorEl.textContent = 'Server connection failed. Make sure server is running on port 8080';
+    }
+});
+
+// ==================== CREATE ACCOUNT - FIXED ====================
+document.getElementById('createAccountBtn').addEventListener('click', async () => {
+    const name = document.getElementById('newName').value.trim();
+    const phone = document.getElementById('newPhone').value.trim();
+    const address = document.getElementById('newAddress').value.trim();
+    const accountType = document.getElementById('newAccountType').value;
+    const pin = document.getElementById('newPin').value.trim();
+    const balance = parseFloat(document.getElementById('newBalance').value) || 0;
+    const errorEl = document.getElementById('createAccountError');
+    
+    if (!name || !phone || !address) {
+        errorEl.textContent = 'Please fill all required fields';
+        return;
+    }
+    
+    if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+        errorEl.textContent = 'PIN must be 4 digits';
+        return;
+    }
+    
+    if (balance < 1000) {
+        errorEl.textContent = 'Minimum balance must be $1,000';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('name', name);
+        formData.append('phone', phone);
+        formData.append('address', address);
+        formData.append('accountType', accountType);
+        formData.append('pin', pin);
+        formData.append('balance', balance.toString());
+        
+        const response = await fetch(`${API_BASE}/api/admin/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            showNotification(`Account created! Account Number: ${data.accNumber}. ${data.message}`, 'success');
+            document.querySelector('.auth-tab[data-type="user"]').click();
+            document.getElementById('accNumber').value = data.accNumber;
+            document.getElementById('pin').value = pin;
+            document.getElementById('newName').value = '';
+            document.getElementById('newPhone').value = '';
+            document.getElementById('newAddress').value = '';
+            document.getElementById('newPin').value = '';
+            document.getElementById('newBalance').value = '1000';
+            errorEl.textContent = '';
+        } else {
+            errorEl.textContent = data.message || 'Account creation failed';
+        }
+    } catch (error) {
+        console.error('Create account error:', error);
+        errorEl.textContent = 'Network error. Check server connection';
+    }
+});
+
+// ==================== ADMIN LOGIN - FIXED ====================
+document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+    const password = document.getElementById('adminPass').value.trim();
+    
+    if (!password) {
+        showNotification('Please enter admin password', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('password', password);
+        
+        const response = await fetch(`${API_BASE}/api/admin/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            await loadAdminData();
+            currentSession = 'admin';
+            adminApp.style.display = 'block';
+            loginScreen.style.display = 'none';
+            showNotification('Admin login successful', 'success');
+        } else {
+            showNotification(data.message || 'Invalid admin password', 'error');
+        }
+    } catch (error) {
+        console.error('Admin login error:', error);
+        showNotification('Connection failed. Make sure server is running', 'error');
+    }
+});
+
+// ==================== LOAD ADMIN DATA - FIXED ====================
+async function loadAdminData() {
+    try {
+        // Load stats
+        const statsRes = await fetch(`${API_BASE}/api/admin/stats`);
+        const statsData = await statsRes.json();
+        console.log('Admin stats:', statsData);
+        
+        if (statsData.status === 'success') {
+            document.getElementById('adminTotalAccounts').textContent = statsData.totalAccounts || 0;
+            document.getElementById('adminTotalBalance').textContent = '$' + parseFloat(statsData.totalBalance || 0).toLocaleString('en-US', {minimumFractionDigits: 2});
+            // Find Premium accounts count
+            document.getElementById('adminPremiumAccounts').textContent = (statsData.accountTypes && statsData.accountTypes.Premium) || 0;
+        }
+        
+        // Load accounts
+        const accountsRes = await fetch(`${API_BASE}/api/admin/accounts`);
+        const accountsData = await accountsRes.json();
+        console.log('Admin accounts:', accountsData);
+        
+        const container = document.getElementById('adminAccountList');
+        container.innerHTML = '';
+        
+        if (accountsData.accounts && accountsData.accounts.length > 0) {
+            accountsData.accounts.forEach(acc => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                item.style.marginBottom = '10px';
+                item.innerHTML = `
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="font-weight: 600; font-size: 16px;">${acc.name}</div>
+                            <span style="background: ${acc.accountType === 'Premium' ? 'var(--neon-purple)' : acc.accountType === 'Current' ? 'var(--neon-blue)' : 'var(--neon-green)'};
+                                color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px;">
+                                ${acc.accountType}
+                            </span>
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">
+                            Account: ${acc.accNumber} • ${acc.phone}
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 12px;">
+                            ${acc.address} • Created: ${acc.createdDate}
+                        </div>
+                    </div>
+                    <div style="font-weight: 700; font-size: 18px; color: var(--neon-green);">
+                        $${parseFloat(acc.balance).toLocaleString('en-US', {minimumFractionDigits: 2})}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        } else {
+            container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">No accounts found</div>';
+        }
+    } catch (error) {
+        console.error('Admin data load error:', error);
+        showNotification('Failed to load admin data', 'error');
+    }
+}
+
+// ==================== RESET DEMO ACCOUNTS ====================
+document.getElementById('resetDemoBtn')?.addEventListener('click', async () => {
+    if (!confirm('Reset all demo accounts? This will recreate 25 dummy accounts with PIN 1234.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/api/admin/reset`, {
+            method: 'POST'
+        });
+        const data = await response.json();
+        if (data.status === 'success') {
+            showNotification('Demo accounts reset successfully!', 'success');
+            await loadAdminData();
+        } else {
+            showNotification(data.message || 'Reset failed', 'error');
+        }
+    } catch (error) {
+        console.error('Reset error:', error);
+        showNotification('Reset failed. Check server connection', 'error');
+    }
+});
+
+// ==================== SHOW USER APP ====================
+function showUserApp() {
+    loginScreen.style.display = 'none';
+    userApp.style.display = 'block';
+    loadUserDashboard();
+}
+
+// ==================== NAVIGATION - FIXED ====================
+const userNavItems = userApp.querySelectorAll('.nav-item');
+const userSections = userApp.querySelectorAll('.section');
+
+userNavItems.forEach(item => {
+    item.addEventListener('click', () => {
+        userNavItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        userSections.forEach(section => section.classList.remove('active'));
+        
+        const sectionId = item.dataset.section;
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.classList.add('active');
+            
+            // Update page title
+            const titleMap = {
+                dashboard: 'DASHBOARD',
+                deposit: 'DEPOSIT FUNDS',
+                withdraw: 'WITHDRAW FUNDS',
+                transfer: 'TRANSFER MONEY',
+                analytics: 'SPENDING ANALYTICS',
+                loan: 'LOAN CALCULATOR',
+                qr: 'QR PAYMENTS',
+                virtualCard: 'VIRTUAL CARD',
+                history: 'TRANSACTION HISTORY',
+                update: 'UPDATE INFO',
+                security: 'SECURITY SETTINGS',
+                delete: 'DELETE ACCOUNT'
+            };
+            
+            const pageTitle = document.getElementById('userPageTitle');
+            if (pageTitle) {
+                pageTitle.textContent = titleMap[sectionId] || sectionId.toUpperCase();
+            }
+            
+            // Load section-specific data
+            if (sectionId === 'dashboard') {
+                loadUserDashboard();
+            } else if (sectionId === 'withdraw') {
+                const available = currentUser ? Math.max(0, currentUser.balance - 1000) : 0;
+                const availableEl = document.getElementById('withdrawAvailable');
+                if (availableEl) {
+                    availableEl.textContent = `$${available.toFixed(2)}`;
+                }
+            } else if (sectionId === 'history') {
+                loadFullHistory();
+            } else if (sectionId === 'analytics') {
+                loadAnalytics();
+            } else if (sectionId === 'virtualCard') {
+                loadVirtualCard();
+            } else if (sectionId === 'loan') {
+                // Reset loan calculator
+                document.getElementById('loanAmount').value = '10000';
+                document.getElementById('interestRate').value = '12';
+                document.getElementById('loanTenure').value = '24';
+                document.getElementById('emiAmount').textContent = '$0.00';
+                document.getElementById('totalInterest').textContent = '$0.00';
+                document.getElementById('totalPayment').textContent = '$0.00';
+                document.getElementById('interestPercentage').textContent = '0%';
+                document.getElementById('amortizationSchedule').style.display = 'none';
+            }
+        }
+    });
+});
+
+// ==================== LOAD DASHBOARD - FIXED ====================
+async function loadUserDashboard() {
+    if (!currentUser) return;
+    
+    try {
+        // Refresh user data
+        const accRes = await fetch(`${API_BASE}/api/balance?accNumber=${currentUser.accNumber}`);
+        const accData = await accRes.json();
+        console.log('Dashboard account data:', accData);
+        
+        if (accData.status === 'success') {
+            // Update current user object
+            currentUser.name = accData.name;
+            currentUser.balance = parseFloat(accData.balance);
+            currentUser.phone = accData.phone;
+            currentUser.address = accData.address;
+            currentUser.accountType = accData.accountType;
+            currentUser.createdDate = accData.createdDate;
+            currentUser.virtualCard = accData.virtualCard;
+            currentUser.dailyWithdrawn = parseFloat(accData.todayWithdrawn || 0);
+            currentUser.dailyLimitRemaining = parseFloat(accData.dailyLimitRemaining || 50000);
+            currentUser.totalTransactions = parseInt(accData.totalTransactions || 0);
+            
+            // Update user info
+            const userInfoEl = document.getElementById('userInfo');
+            if (userInfoEl) {
+                userInfoEl.innerHTML = `
+                    <div style="font-size: 18px; font-weight: 600;">WELCOME, <span style="color: var(--neon-blue);">${currentUser.name}</span></div>
+                    <div style="color: var(--text-secondary); margin-top: 8px;">Account: ${currentUser.accNumber}</div>
+                    <div style="color: var(--neon-green); margin-top: 5px; font-size: 14px;">${currentUser.accountType} Account</div>
+                `;
+            }
+            
+            // Update account card
+            const cardNameEl = document.getElementById('cardName');
+            const cardNumberEl = document.getElementById('cardNumber');
+            const accountTypeBadgeEl = document.getElementById('accountTypeBadge');
+            const accountSinceEl = document.getElementById('accountSince');
+            
+            if (cardNameEl) cardNameEl.textContent = currentUser.name;
+            if (cardNumberEl) cardNumberEl.textContent = currentUser.virtualCard || `**** **** **** ${currentUser.accNumber.toString().slice(-4)}`;
+            if (accountTypeBadgeEl) accountTypeBadgeEl.textContent = currentUser.accountType;
+            if (accountSinceEl) accountSinceEl.textContent = currentUser.createdDate;
+            
+            // Update virtual card status
+            const virtualCardStatusEl = document.getElementById('virtualCardStatus');
+            if (virtualCardStatusEl) {
+                virtualCardStatusEl.textContent = currentUser.virtualCard ? 'ACTIVE' : 'INACTIVE';
+            }
+            
+            // Update metrics
+            const totalBalanceEl = document.getElementById('totalBalance');
+            const availableBalanceEl = document.getElementById('availableBalance');
+            const dailyWithdrawnEl = document.getElementById('dailyWithdrawn');
+            const totalTransactionsEl = document.getElementById('totalTransactions');
+            
+            if (totalBalanceEl) totalBalanceEl.textContent = `$${currentUser.balance.toFixed(2)}`;
+            if (availableBalanceEl) availableBalanceEl.textContent = `$${Math.max(0, currentUser.balance - 1000).toFixed(2)}`;
+            if (dailyWithdrawnEl) dailyWithdrawnEl.textContent = `$${currentUser.dailyWithdrawn.toFixed(2)}`;
+            if (totalTransactionsEl) totalTransactionsEl.textContent = currentUser.totalTransactions;
+            
+            // Update limits display
+            const accountLimitsEl = document.getElementById('accountLimits');
+            if (accountLimitsEl) {
+                const limitsHtml = `
+                    <div class="limit-card">
+                        <div class="limit-label">MINIMUM BALANCE</div>
+                        <div class="limit-value">$1,000</div>
+                        <div class="limit-progress">
+                            <div class="limit-progress-bar" style="width: ${Math.min(100, (currentUser.balance / 1000) * 10)}%"></div>
+                        </div>
+                    </div>
+                    <div class="limit-card">
+                        <div class="limit-label">DAILY WITHDRAWAL</div>
+                        <div class="limit-value">$${currentUser.dailyWithdrawn.toFixed(2)} / $50,000</div>
+                        <div class="limit-progress">
+                            <div class="limit-progress-bar" style="width: ${Math.min(100, (currentUser.dailyWithdrawn / 50000) * 100)}%"></div>
+                        </div>
+                    </div>
+                    <div class="limit-card">
+                        <div class="limit-label">SINGLE TRANSACTION</div>
+                        <div class="limit-value">$25,000</div>
+                        <div class="limit-progress">
+                            <div class="limit-progress-bar" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    <div class="limit-card">
+                        <div class="limit-label">AVAILABLE FOR WITHDRAWAL</div>
+                        <div class="limit-value">$${Math.max(0, currentUser.balance - 1000).toFixed(2)}</div>
+                        <div class="limit-progress">
+                            <div class="limit-progress-bar" style="width: ${currentUser.balance > 1000 ? ((currentUser.balance - 1000) / currentUser.balance * 100) : 0}%"></div>
+                        </div>
+                    </div>
+                `;
+                accountLimitsEl.innerHTML = limitsHtml;
+            }
+            
+            // Load recent transactions
+            const hist = await fetch(`${API_BASE}/api/transactions?accNumber=${currentUser.accNumber}`);
+            const histData = await hist.json();
+            console.log('Transaction history:', histData);
+            
+            if (histData.status === 'success' && histData.history) {
+                const recentTransactionsEl = document.getElementById('recentTransactions');
+                if (recentTransactionsEl) {
+                    recentTransactionsEl.innerHTML = '';
+                    if (histData.history.length === 0) {
+                        recentTransactionsEl.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-secondary);">No transactions yet</div>';
+                    } else {
+                        const recent = Array.isArray(histData.history) ? histData.history.slice(0, 5) : [];
+                        recent.forEach(tx => {
+                            const sign = tx.type === 'Deposit' || (tx.type && tx.type.includes('In')) ? '+' : '-';
+                            const item = document.createElement('div');
+                            item.className = 'transaction-item';
+                            item.innerHTML = `
+                                <div class="transaction-info">
+                                    <div class="transaction-type">${tx.type || 'Transaction'}</div>
+                                    <div class="transaction-desc">${tx.description || ''}</div>
+                                    <div class="transaction-date">${tx.timestamp || ''}</div>
+                                </div>
+                                <div class="transaction-amount ${sign === '+' ? 'positive' : 'negative'}">
+                                    ${sign}$${Math.abs(tx.amount || 0).toFixed(2)}
+                                </div>
+                            `;
+                            recentTransactionsEl.appendChild(item);
+                        });
+                    }
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Dashboard load error:', error);
+        showNotification('Failed to load dashboard data', 'error');
+    }
+}
+
+// ==================== DEPOSIT - FIXED ====================
+document.getElementById('depositSubmit')?.addEventListener('click', async () => {
+    const amount = parseFloat(document.getElementById('depositAmount').value);
+    const errorEl = document.getElementById('depositError');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (!amount || isNaN(amount) || amount <= 0) {
+        errorEl.textContent = 'Please enter a valid amount';
+        return;
+    }
+    
+    if (amount > 25000) {
+        errorEl.textContent = 'Single transaction limit is $25,000';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('amount', amount.toString());
+        
+        const response = await fetch(`${API_BASE}/api/deposit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Update user balance
+            currentUser.balance = parseFloat(data.newBalance || currentUser.balance + amount);
+            
+            // Clear form
+            document.getElementById('depositAmount').value = '';
+            errorEl.textContent = '';
+            
+            // Reload dashboard
+            await loadUserDashboard();
+            showNotification(`Successfully deposited $${amount.toFixed(2)}`, 'success');
+        } else {
+            errorEl.textContent = data.message || 'Deposit failed';
+            showNotification(data.message || 'Deposit failed', 'error');
+        }
+    } catch (error) {
+        console.error('Deposit error:', error);
+        errorEl.textContent = 'Network error';
+        showNotification('Deposit failed. Check connection', 'error');
+    }
+});
+
+// ==================== WITHDRAW - FIXED ====================
+document.getElementById('withdrawSubmit')?.addEventListener('click', async () => {
+    const amount = parseFloat(document.getElementById('withdrawAmount').value);
+    const pin = document.getElementById('withdrawPin').value.trim();
+    const errorEl = document.getElementById('withdrawError');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (!amount || isNaN(amount) || amount <= 0) {
+        errorEl.textContent = 'Please enter a valid amount';
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        errorEl.textContent = 'Please enter your 4-digit PIN';
+        return;
+    }
+    
+    const available = Math.max(0, currentUser.balance - 1000);
+    if (amount > available) {
+        errorEl.textContent = `Insufficient funds. Available: $${available.toFixed(2)}`;
+        return;
+    }
+    
+    if (amount > 25000) {
+        errorEl.textContent = 'Single transaction limit is $25,000';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('pin', pin);
+        formData.append('amount', amount.toString());
+        
+        const response = await fetch(`${API_BASE}/api/withdraw`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Update user data
+            currentUser.balance = parseFloat(data.newBalance || currentUser.balance - amount);
+            currentUser.dailyWithdrawn += amount;
+            currentUser.dailyLimitRemaining = 50000 - currentUser.dailyWithdrawn;
+            
+            // Clear form
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('withdrawPin').value = '';
+            errorEl.textContent = '';
+            
+            // Reload dashboard
+            await loadUserDashboard();
+            showNotification(`Successfully withdrew $${amount.toFixed(2)}`, 'success');
+        } else {
+            errorEl.textContent = data.message || 'Withdrawal failed';
+            showNotification(data.message || 'Withdrawal failed', 'error');
+        }
+    } catch (error) {
+        console.error('Withdraw error:', error);
+        errorEl.textContent = 'Network error';
+        showNotification('Withdrawal failed. Check connection', 'error');
+    }
+});
+
+// ==================== TRANSFER - FIXED ====================
+// Transfer recipient lookup
+document.getElementById('transferTo')?.addEventListener('input', async function() {
+    const toAccount = this.value.trim();
+    const recipientInfo = document.getElementById('recipientInfo');
+    
+    if (toAccount.length >= 4 && /^\d+$/.test(toAccount) && toAccount !== currentUser?.accNumber.toString()) {
+        try {
+            const res = await fetch(`${API_BASE}/api/balance?accNumber=${toAccount}`);
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('recipientName').textContent = data.name;
+                recipientInfo.style.display = 'block';
+            } else {
+                document.getElementById('recipientName').textContent = 'Account not found';
+                recipientInfo.style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('recipientName').textContent = 'Error checking account';
+            recipientInfo.style.display = 'block';
+        }
+    } else {
+        recipientInfo.style.display = 'none';
+    }
+});
+
+// Transfer submit
+document.getElementById('transferSubmit')?.addEventListener('click', async () => {
+    const to = document.getElementById('transferTo').value.trim();
+    const amount = parseFloat(document.getElementById('transferAmount').value);
+    const pin = document.getElementById('transferPin').value.trim();
+    const errorEl = document.getElementById('transferError');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (!to || !/^\d+$/.test(to)) {
+        errorEl.textContent = 'Please enter a valid account number';
+        return;
+    }
+    
+    if (to === currentUser.accNumber.toString()) {
+        errorEl.textContent = 'Cannot transfer to yourself';
+        return;
+    }
+    
+    if (!amount || isNaN(amount) || amount <= 0) {
+        errorEl.textContent = 'Please enter a valid amount';
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        errorEl.textContent = 'Please enter your 4-digit PIN';
+        return;
+    }
+    
+    const available = Math.max(0, currentUser.balance - 1000);
+    if (amount > available) {
+        errorEl.textContent = `Insufficient funds. Available: $${available.toFixed(2)}`;
+        return;
+    }
+    
+    if (amount > 25000) {
+        errorEl.textContent = 'Single transaction limit is $25,000';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('fromAcc', currentUser.accNumber);
+        formData.append('toAcc', to);
+        formData.append('amount', amount.toString());
+        formData.append('pin', pin);
+        
+        const response = await fetch(`${API_BASE}/api/transfer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Update user data
+            currentUser.balance = parseFloat(data.newBalance || currentUser.balance - amount);
+            currentUser.dailyWithdrawn += amount;
+            currentUser.dailyLimitRemaining = 50000 - currentUser.dailyWithdrawn;
+            
+            // Clear form
+            document.getElementById('transferTo').value = '';
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferPin').value = '';
+            document.getElementById('recipientInfo').style.display = 'none';
+            errorEl.textContent = '';
+            
+            // Reload dashboard
+            await loadUserDashboard();
+            showNotification(`Successfully transferred $${amount.toFixed(2)}`, 'success');
+        } else {
+            errorEl.textContent = data.message || 'Transfer failed';
+            showNotification(data.message || 'Transfer failed', 'error');
+        }
+    } catch (error) {
+        console.error('Transfer error:', error);
+        errorEl.textContent = 'Network error';
+        showNotification('Transfer failed. Check connection', 'error');
+    }
+});
+
+// ==================== LOAD FULL HISTORY - FIXED ====================
+async function loadFullHistory() {
+    if (!currentUser) return;
+    
+    try {
+        const hist = await fetch(`${API_BASE}/api/transactions?accNumber=${currentUser.accNumber}`);
+        const histData = await hist.json();
+        console.log('Full history:', histData);
+        
+        if (histData.status === 'success' && histData.history) {
+            const fullHistoryEl = document.getElementById('fullHistory');
+            if (fullHistoryEl) {
+                fullHistoryEl.innerHTML = '';
+                if (histData.history.length === 0) {
+                    fullHistoryEl.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">No transactions found</div>';
+                    return;
+                }
+                
+                const transactions = Array.isArray(histData.history) ? histData.history : [];
+                transactions.forEach(tx => {
+                    const sign = tx.type === 'Deposit' || (tx.type && tx.type.includes('In')) ? '+' : '-';
+                    const item = document.createElement('div');
+                    item.className = 'transaction-item';
+                    item.innerHTML = `
+                        <div class="transaction-info">
+                            <div class="transaction-type">${tx.type || 'Transaction'}</div>
+                            <div class="transaction-desc">${tx.description || ''}</div>
+                            <div class="transaction-date">${tx.timestamp || ''}</div>
+                        </div>
+                        <div class="transaction-amount ${sign === '+' ? 'positive' : 'negative'}">
+                            ${sign}$${Math.abs(tx.amount || 0).toFixed(2)}
+                        </div>
+                    `;
+                    fullHistoryEl.appendChild(item);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('History load error:', error);
+        showNotification('Failed to load transaction history', 'error');
+    }
+}
+
+// ==================== LOAD ANALYTICS - FIXED ====================
+async function loadAnalytics() {
+    if (!currentUser) return;
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        
+        const response = await fetch(`${API_BASE}/api/analytics/spending`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        console.log('Analytics data:', data);
+        
+        if (data.status === 'success' && data.analyticsData) {
+            renderSpendingChart(data.analyticsData);
+            renderAnalyticsStats(data.analyticsData, data.analyticsData.totalSpent || 0);
+        } else {
+            // Demo analytics if API not available
+            renderDemoAnalytics();
+        }
+    } catch (error) {
+        console.error('Analytics load error:', error);
+        renderDemoAnalytics();
+    }
+}
+
+function renderSpendingChart(analytics) {
+    const ctx = document.getElementById('spendingChart')?.getContext('2d');
+    if (!ctx) return;
+    
+    if (spendingChart) {
+        spendingChart.destroy();
+    }
+    
+    const labels = analytics.analytics?.map(a => a.category) || ['Food', 'Shopping', 'Bills', 'Entertainment', 'Transport'];
+    const data = analytics.analytics?.map(a => a.amount) || [500, 300, 200, 150, 100];
+    
+    spendingChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: [
+                    'rgba(0, 240, 255, 0.8)',
+                    'rgba(185, 103, 255, 0.8)',
+                    'rgba(255, 41, 201, 0.8)',
+                    'rgba(0, 255, 157, 0.8)',
+                    'rgba(255, 204, 0, 0.8)',
+                    'rgba(255, 41, 122, 0.8)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+}
+
+function renderAnalyticsStats(analytics, totalSpent) {
+    const container = document.getElementById('analyticsStats');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    const stats = analytics.analytics || [
+        { category: 'Food & Dining', amount: 500, percentage: 35 },
+        { category: 'Shopping', amount: 300, percentage: 25 },
+        { category: 'Bills & Utilities', amount: 200, percentage: 20 },
+        { category: 'Entertainment', amount: 150, percentage: 15 }
+    ];
+    
+    stats.slice(0, 4).forEach(stat => {
+        const card = document.createElement('div');
+        card.className = 'metric-card';
+        card.innerHTML = `
+            <div class="metric-icon">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="metric-label">${stat.category}</div>
+            <div class="metric-value">$${stat.amount.toFixed(2)}</div>
+            <div class="metric-subtext">${stat.percentage?.toFixed(1) || '0'}% of spending</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function renderDemoAnalytics() {
+    const demoAnalytics = {
+        analytics: [
+            { category: 'Food & Dining', amount: 1250, percentage: 35 },
+            { category: 'Shopping', amount: 890, percentage: 25 },
+            { category: 'Entertainment', amount: 620, percentage: 17 },
+            { category: 'Bills & Utilities', amount: 450, percentage: 13 },
+            { category: 'Transportation', amount: 240, percentage: 7 },
+            { category: 'Other', amount: 150, percentage: 3 }
+        ],
+        totalSpent: 3600
+    };
+    
+    renderSpendingChart(demoAnalytics);
+    renderAnalyticsStats(demoAnalytics, 3600);
+}
+
+// ==================== LOAN CALCULATOR - FIXED ====================
+document.getElementById('calculateEMIBtn')?.addEventListener('click', async () => {
+    const principal = parseFloat(document.getElementById('loanAmount').value);
+    const rate = parseFloat(document.getElementById('interestRate').value);
+    const tenure = parseInt(document.getElementById('loanTenure').value);
+    
+    if (!principal || !rate || !tenure) {
+        showNotification('Please fill all loan details', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('principal', principal.toString());
+        formData.append('rate', rate.toString());
+        formData.append('tenure', tenure.toString());
+        
+        const response = await fetch(`${API_BASE}/api/loan/calculate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Update results
+            document.getElementById('emiAmount').textContent = `$${data.emi?.toFixed(2) || '0.00'}`;
+            document.getElementById('totalInterest').textContent = `$${data.totalInterest?.toFixed(2) || '0.00'}`;
+            document.getElementById('totalPayment').textContent = `$${data.totalAmount?.toFixed(2) || '0.00'}`;
+            const interestPct = data.totalInterest && principal ? ((data.totalInterest / principal) * 100).toFixed(1) : '0';
+            document.getElementById('interestPercentage').textContent = `${interestPct}%`;
+            
+            // Show schedule
+            if (data.schedule) {
+                document.getElementById('scheduleOutput').textContent = data.schedule;
+                document.getElementById('amortizationSchedule').style.display = 'block';
+            }
+            
+            showNotification('EMI calculated successfully', 'success');
+        } else {
+            // Fallback to client-side calculation
+            calculateEMIClientSide(principal, rate, tenure);
+        }
+    } catch (error) {
+        console.error('EMI calculation error:', error);
+        // Fallback to client-side calculation
+        calculateEMIClientSide(principal, rate, tenure);
+    }
+});
+
+function calculateEMIClientSide(principal, annualRate, tenureMonths) {
+    const monthlyRate = annualRate / 12 / 100;
+    const emi = principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths) /
+        (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+    const totalAmount = emi * tenureMonths;
+    const totalInterest = totalAmount - principal;
+    
+    document.getElementById('emiAmount').textContent = `$${emi.toFixed(2)}`;
+    document.getElementById('totalInterest').textContent = `$${totalInterest.toFixed(2)}`;
+    document.getElementById('totalPayment').textContent = `$${totalAmount.toFixed(2)}`;
+    document.getElementById('interestPercentage').textContent =
+        `${((totalInterest / principal) * 100).toFixed(1)}%`;
+    
+    // Generate schedule
+    let schedule = "Loan Amortization Schedule\n";
+    schedule += "===============================\n";
+    schedule += `Principal: $${principal.toFixed(2)}\n`;
+    schedule += `Interest Rate: ${annualRate}% p.a.\n`;
+    schedule += `Tenure: ${tenureMonths} months\n`;
+    schedule += "===============================\n\n";
+    schedule += "Month | EMI | Principal | Interest | Balance\n";
+    schedule += "------|-----|-----------|----------|--------\n";
+    
+    let balance = principal;
+    for (let month = 1; month <= tenureMonths; month++) {
+        const interest = balance * monthlyRate;
+        const principalPaid = emi - interest;
+        balance -= principalPaid;
+        if (balance < 0) balance = 0;
+        schedule += `${month.toString().padStart(4)} | $${emi.toFixed(2)} | $${principalPaid.toFixed(2)} | $${interest.toFixed(2)} | $${balance.toFixed(2)}\n`;
+    }
+    
+    schedule += "\n===============================\n";
+    schedule += `EMI: $${emi.toFixed(2)}\n`;
+    schedule += `Total Interest: $${totalInterest.toFixed(2)}\n`;
+    schedule += `Total Payment: $${totalAmount.toFixed(2)}\n`;
+    
+    document.getElementById('scheduleOutput').textContent = schedule;
+    document.getElementById('amortizationSchedule').style.display = 'block';
+    showNotification('EMI calculated successfully', 'success');
+}
+
+// ==================== QR CODE FUNCTIONS - FIXED ====================
+document.getElementById('generateQRBtn')?.addEventListener('click', async () => {
+    const recipient = document.getElementById('qrRecipient').value.trim();
+    const amount = parseFloat(document.getElementById('qrAmount').value);
+    const description = document.getElementById('qrDescription').value;
+    
+    if (!currentUser) {
+        showNotification('Please login first', 'error');
+        return;
+    }
+    
+    if (!recipient || !amount) {
+        showNotification('Please enter recipient and amount', 'error');
+        return;
+    }
+    
+    if (recipient === currentUser.accNumber.toString()) {
+        showNotification('Cannot generate QR for yourself', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('fromAcc', currentUser.accNumber);
+        formData.append('toAcc', recipient);
+        formData.append('amount', amount.toString());
+        formData.append('description', description);
+        
+        const response = await fetch(`${API_BASE}/api/qr/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Display QR data
+            const qrDisplay = document.getElementById('qrCodeDisplay');
+            if (qrDisplay) {
+                qrDisplay.innerHTML = `
+                    <div style="text-align: center; width: 100%;">
+                        <div style="font-size: 12px; margin-bottom: 10px; color: #333;">QR PAYMENT DATA</div>
+                        <div style="font-family: monospace; font-size: 10px; word-break: break-all; background: white; padding: 10px; border-radius: 8px;">
+                            FROM: ${currentUser.accNumber}<br>
+                            TO: ${recipient}<br>
+                            AMOUNT: $${amount.toFixed(2)}<br>
+                            DESC: ${description || 'No description'}<br>
+                            TIME: ${new Date().toLocaleString()}
+                        </div>
+                    </div>
+                `;
+            }
+            showNotification('QR code generated successfully', 'success');
+        } else {
+            showNotification(data.message || 'QR generation failed', 'error');
+        }
+    } catch (error) {
+        console.error('QR generation error:', error);
+        showNotification('QR generation failed', 'error');
+    }
+});
+
+document.getElementById('scanQRBtn')?.addEventListener('click', async () => {
+    const qrData = document.getElementById('qrInput').value.trim();
+    const pin = document.getElementById('qrPin').value.trim();
+    
+    if (!currentUser) {
+        showNotification('Please login first', 'error');
+        return;
+    }
+    
+    if (!qrData || !pin) {
+        showNotification('Please enter QR data and PIN', 'error');
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        showNotification('Please enter your 4-digit PIN', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('fromAcc', currentUser.accNumber);
+        formData.append('pin', pin);
+        formData.append('qrData', qrData);
+        
+        const response = await fetch(`${API_BASE}/api/qr/pay`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            // Clear form
+            document.getElementById('qrInput').value = '';
+            document.getElementById('qrPin').value = '';
+            
+            // Reload user data
+            await loadUserDashboard();
+            showNotification('QR payment processed successfully', 'success');
+        } else {
+            showNotification(data.message || 'QR payment failed', 'error');
+        }
+    } catch (error) {
+        console.error('QR payment error:', error);
+        showNotification('QR payment failed', 'error');
+    }
+});
+
+// ==================== VIRTUAL CARD FUNCTIONS - FIXED ====================
+async function loadVirtualCard() {
+    if (!currentUser) return;
+    
+    document.getElementById('virtualCardName').textContent = currentUser.name;
+    document.getElementById('virtualCardType').textContent = currentUser.accountType;
+    if (currentUser.virtualCard) {
+        document.getElementById('virtualCardNumber').textContent = currentUser.virtualCard;
+    }
+}
+
+document.getElementById('revealCardBtn')?.addEventListener('click', function() {
+    const cvvElement = document.getElementById('virtualCardCVV');
+    if (cvvElement.textContent === '•••') {
+        cvvElement.textContent = '123';
+        this.textContent = 'HIDE';
+        showNotification('CVV revealed', 'warning');
+    } else {
+        cvvElement.textContent = '•••';
+        this.textContent = 'REVEAL';
+        showNotification('CVV hidden', 'success');
+    }
+});
+
+document.getElementById('getCardBtn')?.addEventListener('click', async () => {
+    const pin = document.getElementById('cardPin').value.trim();
+    
+    if (!currentUser) {
+        showNotification('Please login first', 'error');
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        showNotification('Please enter your 4-digit PIN', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('pin', pin);
+        
+        const response = await fetch(`${API_BASE}/api/card/get`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            document.getElementById('virtualCardNumber').textContent = data.cardNumber || currentUser.virtualCard;
+            document.getElementById('virtualCardCVV').textContent = data.cvv || '•••';
+            document.getElementById('virtualCardExpiry').textContent = data.expiry || '12/28';
+            showNotification('Card details retrieved', 'success');
+        } else {
+            showNotification(data.message || 'Failed to get card details', 'error');
+        }
+    } catch (error) {
+        console.error('Get card error:', error);
+        showNotification('Failed to get card details', 'error');
+    }
+});
+
+document.getElementById('generateCardBtn')?.addEventListener('click', async () => {
+    const pin = document.getElementById('cardPin').value.trim();
+    
+    if (!currentUser) {
+        showNotification('Please login first', 'error');
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        showNotification('Please enter your 4-digit PIN', 'error');
+        return;
+    }
+    
+    if (!confirm('Generate new virtual card? This will invalidate your current card.')) {
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('pin', pin);
+        
+        const response = await fetch(`${API_BASE}/api/card/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            currentUser.virtualCard = data.virtualCard;
+            document.getElementById('virtualCardNumber').textContent = data.virtualCard;
+            document.getElementById('virtualCardCVV').textContent = '•••';
+            document.getElementById('virtualCardExpiry').textContent = '12/28';
+            document.getElementById('revealCardBtn').textContent = 'REVEAL';
+            showNotification('New virtual card generated', 'success');
+        } else {
+            showNotification(data.message || 'Failed to generate new card', 'error');
+        }
+    } catch (error) {
+        console.error('Generate card error:', error);
+        showNotification('Failed to generate new card', 'error');
+    }
+});
+
+// ==================== UPDATE INFO - FIXED ====================
+document.getElementById('updateSubmit')?.addEventListener('click', async () => {
+    const phone = document.getElementById('updatePhone').value.trim();
+    const address = document.getElementById('updateAddress').value.trim();
+    const pin = document.getElementById('updatePin').value.trim();
+    const errorEl = document.getElementById('updateError');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (!phone || !address || pin.length !== 4) {
+        errorEl.textContent = 'All fields required';
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('pin', pin);
+        formData.append('phone', phone);
+        formData.append('address', address);
+        
+        const response = await fetch(`${API_BASE}/api/update`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            currentUser.phone = phone;
+            currentUser.address = address;
+            document.getElementById('updatePhone').value = '';
+            document.getElementById('updateAddress').value = '';
+            document.getElementById('updatePin').value = '';
+            errorEl.textContent = '';
+            await loadUserDashboard();
+            showNotification('Account information updated!', 'success');
+        } else {
+            errorEl.textContent = data.message || 'Update failed';
+            showNotification(data.message || 'Update failed', 'error');
+        }
+    } catch (error) {
+        console.error('Update error:', error);
+        errorEl.textContent = 'Network error';
+        showNotification('Update failed. Check connection', 'error');
+    }
+});
+
+// ==================== SECURITY - FIXED ====================
+document.getElementById('securitySubmit')?.addEventListener('click', async () => {
+    const newPin = document.getElementById('newSecurityPin').value.trim();
+    const confirmPin = document.getElementById('confirmSecurityPin').value.trim();
+    const currentPin = document.getElementById('currentSecurityPin').value.trim();
+    const errorEl = document.getElementById('securityError');
+    const successEl = document.getElementById('securitySuccess');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (newPin.length !== 4 || confirmPin !== newPin || currentPin.length !== 4) {
+        errorEl.textContent = 'New PIN must be 4 digits and match confirmation';
+        return;
+    }
+    
+    try {
+        // Since we don't have a dedicated PIN update API, we'll use a workaround
+        showNotification('PIN update feature coming soon', 'warning');
+        // Clear form
+        document.getElementById('newSecurityPin').value = '';
+        document.getElementById('confirmSecurityPin').value = '';
+        document.getElementById('currentSecurityPin').value = '';
+        errorEl.textContent = '';
+        successEl.textContent = 'Note: PIN update requires server-side implementation';
+    } catch (error) {
+        errorEl.textContent = 'PIN update failed';
+    }
+});
+
+// ==================== DELETE ACCOUNT - FIXED ====================
+document.getElementById('deleteSubmit')?.addEventListener('click', async () => {
+    const pin = document.getElementById('deletePin').value.trim();
+    const errorEl = document.getElementById('deleteError');
+    
+    if (!currentUser) {
+        errorEl.textContent = 'Please login first';
+        return;
+    }
+    
+    if (pin.length !== 4) {
+        errorEl.textContent = 'Please enter your 4-digit PIN';
+        return;
+    }
+    
+    if (currentUser.balance > 0) {
+        errorEl.textContent = 'You must withdraw all funds before deleting';
+        showNotification('Withdraw all funds before deleting account', 'warning');
+        return;
+    }
+    
+    if (!confirm('WARNING: This will permanently delete your account. Are you sure?')) {
+        return;
+    }
+    
+    try {
+        const formData = new URLSearchParams();
+        formData.append('accNum', currentUser.accNumber);
+        formData.append('pin', pin);
+        
+        const response = await fetch(`${API_BASE}/api/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        });
+        
+        const data = await response.json();
+        if (data.status === 'success') {
+            showNotification('Account deleted successfully!', 'success');
+            setTimeout(() => {
+                logout();
+            }, 2000);
+        } else {
+            errorEl.textContent = data.message || 'Delete failed';
+            showNotification(data.message || 'Delete failed', 'error');
+        }
+    } catch (error) {
+        console.error('Delete error:', error);
+        errorEl.textContent = 'Network error';
+        showNotification('Delete failed. Check connection', 'error');
+    }
+});
+
+// ==================== LOGOUT ====================
+function logout() {
+    currentSession = null;
+    currentUser = null;
+    userApp.style.display = 'none';
+    adminApp.style.display = 'none';
+    loginScreen.style.display = 'block';
+    
+    // Reset login form
+    document.getElementById('accNumber').value = '';
+    document.getElementById('pin').value = '';
+    document.getElementById('adminPass').value = '';
+    showNotification('Logged out successfully', 'success');
+}
+
+document.getElementById('userLogoutBtn')?.addEventListener('click', logout);
+document.getElementById('adminLogoutBtn')?.addEventListener('click', logout);
+
+// ==================== INITIALIZE ====================
+console.log('Enhanced Banking System Frontend Loaded');
+console.log('Server URL:', API_BASE);
+console.log('Demo accounts: 1001 to 1025, PIN: 1234');
+console.log('Admin password: admin123');
+
+// Auto-refresh dashboard
+setInterval(() => {
+    if (currentSession === 'user' && document.getElementById('dashboard')?.classList.contains('active')) {
+        loadUserDashboard();
+    }
+}, 30000);
+</script>
+</body>
+</html>
