@@ -68,8 +68,8 @@ A comprehensive banking simulation system built in C++ featuring both console an
 
 ```bash
 # Compile
-g++ -o bank_server enhanced_server.cpp -lws2_32  # Windows
-g++ -o bank_server enhanced_server.cpp           # Linux
+g++ -std=c++11 -o bank_server src/enhanced_server.cpp -lws2_32  # Windows
+g++ -std=c++11 -o bank_server src/enhanced_server.cpp           # Linux
 
 # Run
 ./bank_server
@@ -87,10 +87,16 @@ g++ -o bank_server enhanced_server.cpp           # Linux
 
 ```bash
 # Compile
-g++ -o bank_console main.cpp
+g++ -std=c++11 -o bank_console src/console_banking.cpp
 
 # Run
 ./bank_console
+```
+
+Or build both with the included Makefile:
+
+```bash
+make
 ```
 
 ## API Endpoints

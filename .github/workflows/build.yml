@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both targets via Makefile
+        run: make
+      - name: Build the exact commands the README documents
+        run: |
+          g++ -std=c++11 -o bank_server src/enhanced_server.cpp
+          g++ -std=c++11 -o bank_console src/console_banking.cpp
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both targets
+        shell: bash
+        run: |
+          g++ -std=c++11 -o bank_server.exe src/enhanced_server.cpp -lws2_32
+          g++ -std=c++11 -o bank_console.exe src/console_banking.cpp

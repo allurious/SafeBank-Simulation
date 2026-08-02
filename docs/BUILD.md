@@ -36,7 +36,7 @@ make server
 
 ### Option 2: Manual Compilation
 
-#### Enhanced Web Server (bb.cpp)
+#### Enhanced Web Server (src/enhanced_server.cpp)
 
 **Windows (MinGW):**
 ```bash
@@ -53,7 +53,7 @@ g++ -std=c++11 -o bank_server src/enhanced_server.cpp
 cl /EHsc /Fe:bank_server.exe src/enhanced_server.cpp ws2_32.lib
 ```
 
-#### Console Version (main.cpp)
+#### Console Version (src/console_banking.cpp)
 
 **Windows:**
 ```bash
